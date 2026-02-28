@@ -12,6 +12,7 @@ import { TASK_META_FILENAME, readTaskMetadataFromMetaFile, readTaskMetadataFromW
 import { assertAbsolute, assertInsidePath } from "../paths";
 import { createRunState, loadRunState, runStatePath, saveRunState } from "../runState";
 import { performSelfDestruction } from "../selfDestruct";
+import { normalizeOptionalThreadId } from "../threadId";
 import type { CodexPaths, FinalSummary, SdoatConfig, TaskMetadata } from "../types";
 
 interface TaskMergeCleanInput {
@@ -36,6 +37,7 @@ export function runTaskMergeClean(
   validateTaskBranch(metadata.branch, phase);
   assertNotProtectedBranch(metadata.branch, config.git.protected_branches, phase);
   assertNotProtectedBranch(metadata.parent, config.git.protected_branches, phase);
+  const normalizedThreadId = normalizeOptionalThreadId(input.threadId ?? metadata.thread_id ?? null, phase);
 
   const runContext = {
     codex_home: paths.codexHome,
@@ -43,7 +45,7 @@ export function runTaskMergeClean(
     worktree_path: worktreePath,
     task_branch: metadata.branch,
     parent_branch: metadata.parent,
-    thread_id: input.threadId ?? metadata.thread_id ?? null,
+    thread_id: normalizedThreadId,
     remote: config.git.remote,
     ui_hook_cmd: input.uiHookCmd ?? config.ui_removal.hook_cmd,
     test_commands: input.testCommands

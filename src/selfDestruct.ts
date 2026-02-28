@@ -8,6 +8,7 @@ import { acquireLock, releaseLock } from "./lock";
 import { assertInsidePath } from "./paths";
 import { loadRunState, saveRunState } from "./runState";
 import { archiveSessions, buildSessionManifest, purgeSessions } from "./sessions";
+import { normalizeOptionalThreadId } from "./threadId";
 import type { Logger } from "./logger";
 import type { CodexPaths, RunState, SdoatConfig } from "./types";
 
@@ -18,6 +19,7 @@ export function performSelfDestruction(
   logger: Logger
 ): number {
   let state: RunState = loadRunState(runStateFile);
+  state.context.thread_id = normalizeOptionalThreadId(state.context.thread_id, "self_destruct");
   const lockPath = acquireLock(paths, state.context.repo_root, state.context.task_branch, state.run_id);
   state.lock_file = lockPath;
   saveRunState(runStateFile, state);
@@ -187,4 +189,3 @@ function applyUiRemovalPolicy(state: RunState, logger: Logger): void {
     logger.warn("ui_removal", "hook_failed_best_effort", { restart_required: true });
   }
 }
-

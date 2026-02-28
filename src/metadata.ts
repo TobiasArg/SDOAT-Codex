@@ -4,6 +4,7 @@ import path from "node:path";
 import { EXIT_CODES } from "./constants";
 import { SdoatError } from "./errors";
 import { assertAbsolute, writeJsonAtomic } from "./paths";
+import { normalizeOptionalThreadId } from "./threadId";
 import type { TaskMetadata } from "./types";
 
 export const TASK_META_FILENAME = ".codex-task.json";
@@ -53,14 +54,14 @@ function validateTaskMetadata(input: unknown, phase: string): TaskMetadata {
   if (obj.thread_id !== null && obj.thread_id !== undefined && typeof obj.thread_id !== "string") {
     throw new SdoatError("Metadata thread_id must be string or null.", EXIT_CODES.INVALID_ARGS, phase);
   }
+  const normalizedThreadId = normalizeOptionalThreadId((obj.thread_id ?? null) as string | null, phase);
   return {
     branch: obj.branch as string,
     parent: obj.parent as string,
     repo_root: obj.repo_root as string,
     worktree_path: obj.worktree_path as string,
-    thread_id: (obj.thread_id ?? null) as string | null,
+    thread_id: normalizedThreadId,
     created_at: obj.created_at as string,
     task_description: obj.task_description as string
   };
 }
-

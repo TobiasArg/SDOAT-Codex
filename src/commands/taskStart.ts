@@ -13,6 +13,7 @@ import { gitBoolean, runGit } from "../git";
 import type { Logger } from "../logger";
 import { assertAbsolute } from "../paths";
 import { writeTaskMetadata } from "../metadata";
+import { normalizeOptionalThreadId } from "../threadId";
 import type { CodexPaths, FinalSummary, SdoatConfig, TaskMetadata } from "../types";
 
 interface TaskStartInput {
@@ -47,6 +48,7 @@ export function runTaskStart(
   const taskBranch = input.taskBranch ? input.taskBranch.trim() : generateTaskBranch(input.taskDescription);
   validateTaskBranch(taskBranch, phase);
   assertNotProtectedBranch(taskBranch, config.git.protected_branches, phase);
+  const normalizedThreadId = normalizeOptionalThreadId(input.threadId ?? null, phase);
 
   runGit(repoRootReal, ["fetch", config.git.remote, "--prune"], {
     phase,
@@ -116,7 +118,7 @@ export function runTaskStart(
     parent: input.parentBranch,
     repo_root: repoRootReal,
     worktree_path: worktreePath,
-    thread_id: input.threadId ?? null,
+    thread_id: normalizedThreadId,
     created_at: new Date().toISOString(),
     task_description: input.taskDescription
   };

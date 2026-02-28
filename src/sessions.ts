@@ -5,6 +5,7 @@ import path from "node:path";
 import { EXIT_CODES } from "./constants";
 import { SdoatError } from "./errors";
 import { removeEmptyParents } from "./paths";
+import { normalizeThreadId } from "./threadId";
 import type { CodexPaths, SessionManifestEntry } from "./types";
 
 interface SessionMetaLine {
@@ -15,6 +16,8 @@ interface SessionMetaLine {
 }
 
 export function buildSessionManifest(paths: CodexPaths, threadId: string): SessionManifestEntry[] {
+  const normalizedThreadId = normalizeThreadId(threadId, "sessions_manifest");
+  const archiveBase = fs.realpathSync(paths.archivedSessionsDir);
   const files = [
     ...listJsonlFiles(paths.sessionsDir),
     ...listJsonlFiles(paths.archivedSessionsDir)
@@ -22,13 +25,13 @@ export function buildSessionManifest(paths: CodexPaths, threadId: string): Sessi
 
   const manifest: SessionManifestEntry[] = [];
   for (const filePath of files) {
-    if (!matchesThreadId(filePath, threadId)) {
+    if (!matchesThreadId(filePath, normalizedThreadId)) {
       continue;
     }
     const stats = fs.statSync(filePath);
     const hash = sha256File(filePath);
     const basename = path.basename(filePath);
-    const archivePath = path.join(paths.archivedSessionsDir, threadId, `${hash.slice(0, 12)}-${basename}`);
+    const archivePath = safeArchivePath(archiveBase, normalizedThreadId, `${hash.slice(0, 12)}-${basename}`);
     manifest.push({
       source_path: filePath,
       archive_path: archivePath,
@@ -160,3 +163,10 @@ function dedupeManifestBySource(entries: SessionManifestEntry[]): SessionManifes
   return [...map.values()];
 }
 
+function safeArchivePath(archiveBase: string, threadId: string, fileName: string): string {
+  const candidate = path.resolve(archiveBase, threadId, fileName);
+  if (candidate === archiveBase || candidate.startsWith(`${archiveBase}${path.sep}`)) {
+    return candidate;
+  }
+  throw new SdoatError("Resolved archive path escapes archived_sessions.", EXIT_CODES.CLEANUP_INTERRUPTED, "sessions_manifest");
+}
