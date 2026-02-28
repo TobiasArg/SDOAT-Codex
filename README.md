@@ -1,4 +1,4 @@
-# SDOAT-sKILL-Codex
+# SDOAT-Codex-Skill
 
 Technical reference for the autonomous Codex task lifecycle skill and CLI.
 
