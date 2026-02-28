@@ -130,7 +130,12 @@ function runMergeAndPush(
 ): void {
   const phase = "merge";
   const mergeCwd = metadata.worktree_path;
-  autoCommitDirtyWorktree(metadata.worktree_path);
+  runGit(mergeCwd, ["checkout", "--ignore-other-worktrees", metadata.branch], {
+    phase,
+    errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
+  });
+  autoCommitDirtyWorktree(mergeCwd);
+  ensureCleanWorkingTree(mergeCwd, phase, "task branch checkpoint");
 
   runGit(mergeCwd, ["fetch", config.git.remote, "--prune"], {
     phase,
@@ -179,6 +184,7 @@ function runMergeAndPush(
       errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
     });
   }
+  ensureCleanWorkingTree(mergeCwd, phase, "parent branch before merge");
 
   const mergeResult = runGit(
     mergeCwd,
@@ -261,6 +267,21 @@ function autoCommitDirtyWorktree(worktreePath: string): void {
     phase: "merge",
     errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
   });
+}
+
+function ensureCleanWorkingTree(cwd: string, phase: string, context: string): void {
+  const status = runGit(cwd, ["status", "--porcelain"], {
+    phase,
+    errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
+  }).stdout.trim();
+  if (status) {
+    throw new SdoatError(
+      `Working tree must be clean (${context}) before merge operations.`,
+      EXIT_CODES.MERGE_OR_PUSH_FAILURE,
+      phase,
+      { context, status }
+    );
+  }
 }
 
 function getUnmergedFiles(repoRoot: string): string[] {
