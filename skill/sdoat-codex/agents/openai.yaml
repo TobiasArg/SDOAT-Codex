@@ -1,0 +1,5 @@
+interface:
+  display_name: "SDOAT Codex"
+  short_description: "Autonomous lifecycle with safe cleanup"
+  default_prompt: "Use $sdoat-codex to start a codex task branch, run autonomous merge/push, and perform deterministic resumable cleanup."
+

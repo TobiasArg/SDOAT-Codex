@@ -1,0 +1,26 @@
+{
+  "name": "@sdoat/sdoat-codex",
+  "version": "0.1.0",
+  "description": "SDOAT Codex autonomous lifecycle skill bundle and CLI.",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "sdoat-codex": "bin/sdoat-codex.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "skill"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/test/**/*.test.js",
+    "lint": "echo 'lint is not configured yet' && exit 0",
+    "pack:dry": "npm pack --dry-run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.7.0"
+  }
+}
