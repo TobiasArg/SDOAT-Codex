@@ -65,7 +65,6 @@ export function performSelfDestruction(
       saveRunState(runStateFile, state);
     }
 
-    releaseLock(lockPath);
     return state.summary.ui_removal_status === "best_effort_only"
       ? EXIT_CODES.UI_REMOVAL_BEST_EFFORT_ONLY
       : EXIT_CODES.SUCCESS;
@@ -79,10 +78,9 @@ export function performSelfDestruction(
       at: new Date().toISOString()
     };
     saveRunState(runStateFile, state);
-    if (normalized.exitCode === EXIT_CODES.MERGE_GATE_FAILURE) {
-      releaseLock(lockPath);
-    }
     throw normalized;
+  } finally {
+    releaseLock(lockPath);
   }
 }
 
