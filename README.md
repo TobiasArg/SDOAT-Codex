@@ -35,13 +35,13 @@ npm run build
 ## Install the skill bundle
 
 ```bash
-npx @sdoat/sdoat-skill-codex install-skill
+npx sdoat-skill-codex install-skill
 ```
 
 Optional overwrite:
 
 ```bash
-npx @sdoat/sdoat-skill-codex install-skill --force
+npx sdoat-skill-codex install-skill --force
 ```
 
 Installed destination:
@@ -53,7 +53,7 @@ Installed destination:
 ### 1) Start a task worktree
 
 ```bash
-npx @sdoat/sdoat-skill-codex task-start \
+npx sdoat-skill-codex task-start \
   --repo-root /abs/path/to/repo \
   --parent-branch dev \
   --task-description "implement deterministic cleanup"
@@ -70,7 +70,7 @@ Optional flags:
 ### 2) Merge, push, and cleanup
 
 ```bash
-npx @sdoat/sdoat-skill-codex task-merge-clean \
+npx sdoat-skill-codex task-merge-clean \
   --worktree-path /abs/path/to/worktree \
   --test-command "npm test"
 ```
@@ -78,7 +78,7 @@ npx @sdoat/sdoat-skill-codex task-merge-clean \
 Alternative metadata input:
 
 ```bash
-npx @sdoat/sdoat-skill-codex task-merge-clean \
+npx sdoat-skill-codex task-merge-clean \
   --meta-file /abs/path/to/worktree/.codex-task.json
 ```
 
@@ -93,13 +93,13 @@ Optional flags:
 ### 3) Resume interrupted cleanup
 
 ```bash
-npx @sdoat/sdoat-skill-codex resume --run-id <run_id>
+npx sdoat-skill-codex resume --run-id <run_id>
 ```
 
 Or:
 
 ```bash
-npx @sdoat/sdoat-skill-codex resume --run-id <run_id> --run-file /abs/path/run.json
+npx sdoat-skill-codex resume --run-id <run_id> --run-file /abs/path/run.json
 ```
 
 ## CLI command reference
@@ -109,7 +109,7 @@ npx @sdoat/sdoat-skill-codex resume --run-id <run_id> --run-file /abs/path/run.j
 Validates Codex home and optional repo path.
 
 ```bash
-npx @sdoat/sdoat-skill-codex preflight --repo-root /abs/path/to/repo
+npx sdoat-skill-codex preflight --repo-root /abs/path/to/repo
 ```
 
 ### `task-start`
@@ -196,4 +196,3 @@ npm run pack:dry
 ```
 
 If `npm` cache/permissions break packaging locally, fix ownership of `~/.npm` and rerun.
-

@@ -1,5 +1,5 @@
 {
-  "name": "@sdoat/sdoat-skill-codex",
+  "name": "sdoat-skill-codex",
   "version": "0.1.0",
   "description": "SDOAT Codex autonomous lifecycle skill bundle and CLI.",
   "license": "MIT",

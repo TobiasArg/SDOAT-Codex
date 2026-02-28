@@ -10,13 +10,13 @@ Use this skill to run an autonomous task lifecycle with deterministic cleanup an
 ## Commands
 
 - Install skill bundle:
-  - `npx @sdoat/sdoat-skill-codex install-skill`
+  - `npx sdoat-skill-codex install-skill`
 - Start task:
-  - `npx @sdoat/sdoat-skill-codex task-start --repo-root <abs-path> --parent-branch <branch> --task-description "<description>" [--task-branch codex/<kebab>] [--thread-id <id>]`
+  - `npx sdoat-skill-codex task-start --repo-root <abs-path> --parent-branch <branch> --task-description "<description>" [--task-branch codex/<kebab>] [--thread-id <id>]`
 - Merge and cleanup:
-  - `npx @sdoat/sdoat-skill-codex task-merge-clean --worktree-path <abs-path> [--test-command "<cmd>"] [--thread-id <id>] [--ui-hook-cmd "<cmd with {thread_id}>"]`
+  - `npx sdoat-skill-codex task-merge-clean --worktree-path <abs-path> [--test-command "<cmd>"] [--thread-id <id>] [--ui-hook-cmd "<cmd with {thread_id}>"]`
 - Resume interrupted cleanup:
-  - `npx @sdoat/sdoat-skill-codex resume --run-id <id>`
+  - `npx sdoat-skill-codex resume --run-id <id>`
 
 ## Safety Model
 

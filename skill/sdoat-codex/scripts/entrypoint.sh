@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-exec npx @sdoat/sdoat-skill-codex "$@"
+exec npx sdoat-skill-codex "$@"
