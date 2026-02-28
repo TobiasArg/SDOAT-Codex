@@ -129,17 +129,18 @@ function runMergeAndPush(
   logger: Logger
 ): void {
   const phase = "merge";
+  const mergeCwd = metadata.worktree_path;
   autoCommitDirtyWorktree(metadata.worktree_path);
 
-  runGit(metadata.repo_root, ["fetch", config.git.remote, "--prune"], {
+  runGit(mergeCwd, ["fetch", config.git.remote, "--prune"], {
     phase,
     errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
   });
 
   const remoteParentRef = `refs/remotes/${config.git.remote}/${metadata.parent}`;
   const localParentRef = `refs/heads/${metadata.parent}`;
-  const hasRemoteParent = gitBoolean(metadata.repo_root, ["show-ref", "--verify", remoteParentRef]);
-  const hasLocalParent = gitBoolean(metadata.repo_root, ["show-ref", "--verify", localParentRef]);
+  const hasRemoteParent = gitBoolean(mergeCwd, ["show-ref", "--verify", remoteParentRef]);
+  const hasLocalParent = gitBoolean(mergeCwd, ["show-ref", "--verify", localParentRef]);
 
   if (!hasLocalParent && !hasRemoteParent) {
     throw new SdoatError(
@@ -150,14 +151,21 @@ function runMergeAndPush(
   }
 
   if (hasLocalParent) {
-    runGit(metadata.repo_root, ["checkout", metadata.parent], {
+    runGit(mergeCwd, ["checkout", "--ignore-other-worktrees", metadata.parent], {
       phase,
       errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
     });
   } else {
     runGit(
-      metadata.repo_root,
-      ["checkout", "-b", metadata.parent, "--track", `${config.git.remote}/${metadata.parent}`],
+      mergeCwd,
+      [
+        "checkout",
+        "--ignore-other-worktrees",
+        "-b",
+        metadata.parent,
+        "--track",
+        `${config.git.remote}/${metadata.parent}`
+      ],
       {
         phase,
         errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
@@ -166,14 +174,14 @@ function runMergeAndPush(
   }
 
   if (hasRemoteParent) {
-    runGit(metadata.repo_root, ["merge", "--ff-only", `${config.git.remote}/${metadata.parent}`], {
+    runGit(mergeCwd, ["merge", "--ff-only", `${config.git.remote}/${metadata.parent}`], {
       phase,
       errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
     });
   }
 
   const mergeResult = runGit(
-    metadata.repo_root,
+    mergeCwd,
     ["merge", "--no-ff", metadata.branch],
     {
       allowFailure: true,
@@ -183,7 +191,7 @@ function runMergeAndPush(
   );
 
   if (mergeResult.status !== 0) {
-    const unresolved = getUnmergedFiles(metadata.repo_root);
+    const unresolved = getUnmergedFiles(mergeCwd);
     if (unresolved.length === 0) {
       throw new SdoatError(
         `Merge failed without conflict files: ${mergeResult.stderr || mergeResult.stdout}`,
@@ -191,8 +199,8 @@ function runMergeAndPush(
         phase
       );
     }
-    resolveMergeConflicts(metadata.repo_root, unresolved, logger);
-    const unresolvedAfter = getUnmergedFiles(metadata.repo_root);
+    resolveMergeConflicts(mergeCwd, unresolved, logger);
+    const unresolvedAfter = getUnmergedFiles(mergeCwd);
     if (unresolvedAfter.length > 0) {
       throw new SdoatError(
         `Unresolved conflicts remain: ${unresolvedAfter.join(", ")}`,
@@ -201,7 +209,7 @@ function runMergeAndPush(
       );
     }
     for (const relativePath of unresolved) {
-      const absolutePath = path.join(metadata.repo_root, relativePath);
+      const absolutePath = path.join(mergeCwd, relativePath);
       if (hasConflictMarkers(absolutePath)) {
         throw new SdoatError(
           `Conflict markers remain in ${relativePath}`,
@@ -210,9 +218,9 @@ function runMergeAndPush(
         );
       }
     }
-    if (gitBoolean(metadata.repo_root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"])) {
+    if (gitBoolean(mergeCwd, ["rev-parse", "-q", "--verify", "MERGE_HEAD"])) {
       runGit(
-        metadata.repo_root,
+        mergeCwd,
         ["commit", "-m", `merge(codex): merge ${metadata.branch} into ${metadata.parent}`],
         {
           phase,
@@ -227,11 +235,11 @@ function runMergeAndPush(
   } else {
     for (const command of testCommands) {
       logger.info("tests", "run", { command });
-      runShell(command, metadata.repo_root, "tests", EXIT_CODES.MERGE_OR_PUSH_FAILURE);
+      runShell(command, mergeCwd, "tests", EXIT_CODES.MERGE_OR_PUSH_FAILURE);
     }
   }
 
-  runGit(metadata.repo_root, ["push", config.git.remote, metadata.parent], {
+  runGit(mergeCwd, ["push", config.git.remote, metadata.parent], {
     phase: "push",
     errorCode: EXIT_CODES.MERGE_OR_PUSH_FAILURE
   });
