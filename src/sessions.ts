@@ -18,6 +18,7 @@ interface SessionMetaLine {
 export function buildSessionManifest(paths: CodexPaths, threadId: string): SessionManifestEntry[] {
   const normalizedThreadId = normalizeThreadId(threadId, "sessions_manifest");
   const archiveBase = fs.realpathSync(paths.archivedSessionsDir);
+  const threadArchiveRoot = path.resolve(archiveBase, normalizedThreadId);
   const files = [
     ...listJsonlFiles(paths.sessionsDir),
     ...listJsonlFiles(paths.archivedSessionsDir)
@@ -25,6 +26,9 @@ export function buildSessionManifest(paths: CodexPaths, threadId: string): Sessi
 
   const manifest: SessionManifestEntry[] = [];
   for (const filePath of files) {
+    if (filePath === threadArchiveRoot || filePath.startsWith(`${threadArchiveRoot}${path.sep}`)) {
+      continue;
+    }
     if (!matchesThreadId(filePath, normalizedThreadId)) {
       continue;
     }

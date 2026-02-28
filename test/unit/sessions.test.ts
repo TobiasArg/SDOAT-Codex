@@ -39,14 +39,16 @@ test("buildSessionManifest returns matched JSONL files only", () => {
   const paths = buildPaths(root);
   fs.mkdirSync(path.join(paths.sessionsDir, "2026", "02", "28"), { recursive: true });
   fs.mkdirSync(path.join(paths.archivedSessionsDir, "old"), { recursive: true });
+  fs.mkdirSync(path.join(paths.archivedSessionsDir, "th-1"), { recursive: true });
 
   const matchFile = path.join(paths.sessionsDir, "2026", "02", "28", "match.jsonl");
   const noMatchFile = path.join(paths.sessionsDir, "2026", "02", "28", "no-match.jsonl");
+  const alreadyArchivedFile = path.join(paths.archivedSessionsDir, "th-1", "already.jsonl");
   fs.writeFileSync(matchFile, `${JSON.stringify({ type: "session_meta", payload: { id: "th-1" } })}\n`);
   fs.writeFileSync(noMatchFile, `${JSON.stringify({ type: "session_meta", payload: { id: "th-2" } })}\n`);
+  fs.writeFileSync(alreadyArchivedFile, `${JSON.stringify({ type: "session_meta", payload: { id: "th-1" } })}\n`);
 
   const manifest = buildSessionManifest(paths, "th-1");
   assert.equal(manifest.length, 1);
   assert.equal(path.basename(manifest[0].source_path), "match.jsonl");
 });
-
